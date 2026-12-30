@@ -20,7 +20,7 @@ input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid
   <input id="folder" placeholder="اسم المجلد"><button id="move">نقل</button><button id="del">حذف من القائمة</button>
 </div>
 <script>
-const API = "https://tg-files.SUBDOMAIN.workers.dev/api"; // عدّل هذا الرابط
+const API = "https://tg-files.alamaldin.workers.dev/api"; // عدّل هذا الرابط
 const tg = Telegram.WebApp; tg.ready(); tg.expand();
 const $ = id => document.getElementById(id);
 let data = { files: [], dests: [] }, cur = null, sel = new Set();
