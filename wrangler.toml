@@ -3,7 +3,8 @@ main = "src/worker.js"
 compatibility_date = "2026-12-01"
 
 [vars]
-WEBAPP_URL = "https://alamaldin.github.io/ZeroBrown-Files/"
+WEBAPP_URL = "https://alamaldin.github.io/ZeroBrown-Files/"  
+STORAGE_ID = "-1005785636433"
 
 [[d1_databases]]
 binding = "DB"
