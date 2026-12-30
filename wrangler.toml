@@ -7,5 +7,5 @@ WEBAPP_URL = "https://alamaldin.github.io/ZeroBrown-Files/"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "tg-files"
+database_name = "alamtgfiles"
 database_id = "8aeb56e3-901d-47dd-a124-c255ca06b598"
