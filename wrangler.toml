@@ -3,9 +3,9 @@ main = "src/worker.js"
 compatibility_date = "2026-12-01"
 
 [vars]
-WEBAPP_URL = "https://USERNAME.github.io/REPO/"
+WEBAPP_URL = "https://alamaldin.github.io/ZeroBrown-Files/"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "tg-files"
-database_id = "PUT_DATABASE_ID"
+database_id = "8aeb56e3-901d-47dd-a124-c255ca06b598"
