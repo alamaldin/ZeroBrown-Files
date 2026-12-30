@@ -1,0 +1,11 @@
+name = "tg-files"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+WEBAPP_URL = "https://USERNAME.github.io/REPO/"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tg-files"
+database_id = "PUT_DATABASE_ID"

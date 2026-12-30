@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS files(id INTEGER PRIMARY KEY, user_id INTEGER, msg_id INTEGER, name TEXT, size INTEGER, folder TEXT DEFAULT '', UNIQUE(user_id,msg_id));
+CREATE TABLE IF NOT EXISTS dests(chat_id INTEGER PRIMARY KEY, owner INTEGER, title TEXT);

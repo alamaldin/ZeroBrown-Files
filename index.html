@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مدير الملفات</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{margin:0;padding:12px 12px 140px;font-family:system-ui,sans-serif;background:var(--tg-theme-bg-color,#fff);color:var(--tg-theme-text-color,#17212b)}
+input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #8886;background:var(--tg-theme-secondary-bg-color,#eef1f4);color:inherit}
+#q{width:100%;box-sizing:border-box}
+.row{display:flex;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid #8883}
+.row span{flex:1;overflow-wrap:anywhere}small{opacity:.6}
+#bar{position:fixed;bottom:0;inset-inline:0;padding:10px;display:flex;flex-wrap:wrap;gap:8px;background:var(--tg-theme-secondary-bg-color,#eef1f4)}
+#bar>*{flex:1;min-width:30%;background:var(--tg-theme-bg-color,#fff)}
+#go{background:var(--tg-theme-button-color,#2481cc);color:var(--tg-theme-button-text-color,#fff)}
+</style>
+<input id="q" placeholder="ابحث عن ملف">
+<div id="list">جارٍ التحميل</div>
+<div id="bar">
+  <select id="to"></select><button id="go">توجيه</button>
+  <input id="folder" placeholder="اسم المجلد"><button id="move">نقل</button><button id="del">حذف من القائمة</button>
+</div>
+<script>
+const API = "https://tg-files.SUBDOMAIN.workers.dev/api"; // عدّل هذا الرابط
+const tg = Telegram.WebApp; tg.ready(); tg.expand();
+const $ = id => document.getElementById(id);
+let data = { files: [], dests: [] }, cur = null, sel = new Set();
+
+async function call(body) {
+  const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-init-data": tg.initData }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+function row(label, onclick, box) {
+  const d = document.createElement("label"), s = document.createElement("span");
+  d.className = "row"; s.textContent = label;
+  if (box) d.append(box); else d.onclick = onclick;
+  d.append(s); $("list").append(d);
+}
+function render() {
+  $("list").textContent = "";
+  const q = $("q").value.trim().toLowerCase();
+  if (cur !== null) row("⬅️ رجوع", () => { cur = null; sel.clear(); render(); });
+  else if (!q) [...new Set(data.files.map(f => f.folder).filter(Boolean))]
+    .forEach(n => row("📁 " + n, () => { cur = n; sel.clear(); render(); }));
+  const shown = data.files.filter(f => q ? f.name.toLowerCase().includes(q) : f.folder === (cur ?? ""));
+  shown.forEach(f => {
+    const c = document.createElement("input"); c.type = "checkbox"; c.checked = sel.has(f.id);
+    c.onchange = () => c.checked ? sel.add(f.id) : sel.delete(f.id);
+    row(`📄 ${f.name}  (${(f.size / 1048576).toFixed(1)} MB)`, null, c);
+  });
+  if (!data.files.length) row("لا توجد ملفات بعد. أرسل ملفاً إلى البوت ثم أعد فتح التطبيق.");
+}
+async function load() {
+  data = await call({ action: "list" });
+  $("to").replaceChildren(new Option("محادثتي مع البوت", ""), ...data.dests.map(d => new Option(d.title, d.chat_id)));
+  render();
+}
+async function act(action, extra) {
+  try {
+    if (!sel.size) return tg.showAlert("حدد ملفاً أولاً");
+    if (sel.size > 90) return tg.showAlert("الحد الأقصى 90 ملفاً في المرة");
+    const r = await call({ action, ids: [...sel], ...extra });
+    if (r.sent !== undefined) tg.showAlert(`تم توجيه ${r.sent} ملف`);
+    sel.clear(); await load();
+  } catch (e) { tg.showAlert(e.message); }
+}
+$("q").oninput = () => { sel.clear(); render(); };
+$("go").onclick = () => act("forward", { to: $("to").value });
+$("move").onclick = () => act("move", { folder: $("folder").value.trim() });
+$("del").onclick = () => tg.showConfirm("حذف الملفات المحددة من القائمة؟", ok => ok && act("delete"));
+load().catch(e => $("list").textContent = e.message);
+</script>
+</html>
